@@ -42,12 +42,13 @@ import javax.xml.transform.Transformer;
 @RestController
 @RequestMapping("/api")
 public class UserController {
+
     @GetMapping("/")
     public Map<String, Object> hello() {
         Map<String, Object> response = new HashMap<>();
         response.put("message", "Hello, World!");
         response.put("status", "success");
-        response.put("data", new HashMap<>()); 
+        response.put("data", new HashMap<>());
         return response;
     }
 
@@ -62,32 +63,31 @@ public class UserController {
             // 2. Load key and certificate
             PrivateKey privateKey = loadPrivateKey();
             PublicKey publicKey = loadPublicKey();
-            
+
             X509Certificate certificate = loadCertificate();
-            
+
             // 3. Generate signed XML
-            Document signedDoc = XadesBesSigner.sign(doc, certificate, privateKey, false);
+            Document signedDoc = XadesBesSigner.sign(doc, certificate, privateKey, true);
 
             cleanSignatureValuesInDOM(signedDoc);
-            
+
             // 4. Convert signedDoc to string
             String signedXmlString = documentToStringSafe(signedDoc);
-            String minifiedXmlString = minifyXml(signedXmlString);
+            // String minifiedXmlString = minifyXml(signedXmlString);
 
-            // System.out.println(minifiedXmlString);
-
+            System.out.println(signedXmlString);
             XMLSignatureVerifier.setVerificationPublicKey(publicKey);
-            SignatureInfo signatureInfo = XMLSignatureVerifier.verify(minifiedXmlString, true);
+            SignatureInfo signatureInfo = XMLSignatureVerifier.verify(signedXmlString, true);
 
-            if(signatureInfo.isCoreValid()) {
+            if (signatureInfo.isCoreValid()) {
                 PaymentRequestDTO request = new PaymentRequestDTO();
                 request.setTraceReference(UUID.randomUUID().toString());
                 request.setService("N");
                 request.setType("pacs.008.001.08");
                 request.setSender("KIRUBNBBFNRT");
                 request.setReceiver("NDPXBNBAXIPS");
-                request.setDocument(minifiedXmlString);
-    
+                request.setDocument(signedXmlString);
+
                 PaymentApiService paymentApiService = new PaymentApiService();
                 String resp = paymentApiService.sendPaymentRequest(request);
                 System.out.println(resp);
@@ -95,6 +95,7 @@ public class UserController {
 
             response.put("status", true);
             response.put("message", signatureInfo.isCoreValid());
+            response.put("signedXml", signedXmlString);
         } catch (Exception e) {
             response.put("status", false);
             response.put("message", e.getMessage());
@@ -105,7 +106,7 @@ public class UserController {
     private Document loadYourXmlDocument() {
         try {
             // Load XML file dari classpath (src/main/resources/sample.xml)
-            InputStream is = getClass().getClassLoader().getResourceAsStream("input.xml");
+            InputStream is = getClass().getClassLoader().getResourceAsStream("input_mini.xml");
 
             if (is == null) {
                 throw new RuntimeException("sample.xml not found in classpath");
@@ -191,30 +192,30 @@ public class UserController {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         TransformerFactory tf = TransformerFactory.newInstance();
         Transformer transformer = tf.newTransformer();
-        
+
         // Minimal configuration to avoid issues
         transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
         transformer.setOutputProperty(OutputKeys.INDENT, "no");
-        
+
         transformer.transform(new DOMSource(doc), new StreamResult(out));
-        
+
         String result = out.toString("UTF-8");
-        
+
         // Clean problematic characters
         result = result.replaceAll("&#13;", "")
-                    .replaceAll("&#10;", "")
-                    .replaceAll("&#9;", "");
-        
+                .replaceAll("&#10;", "")
+                .replaceAll("&#9;", "");
+
         return result;
     }
 
     private void cleanSignatureValuesInDOM(Document doc) {
         NodeList signatureValues = doc.getElementsByTagNameNS("http://www.w3.org/2000/09/xmldsig#", "SignatureValue");
-        
+
         for (int i = 0; i < signatureValues.getLength(); i++) {
             Element sigValue = (Element) signatureValues.item(i);
             String content = sigValue.getTextContent();
-            
+
             // Remove all whitespace (including newlines, spaces, tabs) from the signature value
             String cleanContent = content.replaceAll("\\s+", "");
             sigValue.setTextContent(cleanContent);
@@ -222,10 +223,10 @@ public class UserController {
     }
 
     public String minifyXml(String xmlString) {
-        return xmlString.replaceAll(">\\s+<", "><")  // Remove whitespace between tags
-                        .replaceAll("\\s+", " ")       // Replace multiple spaces with single space
-                        .replaceAll(">\\s+", ">")      // Remove spaces after >
-                        .replaceAll("\\s+<", "<")      // Remove spaces before <
-                        .trim();                       // Remove leading/trailing whitespace
+        return xmlString.replaceAll(">\\s+<", "><") // Remove whitespace between tags
+                .replaceAll("\\s+", " ") // Replace multiple spaces with single space
+                .replaceAll(">\\s+", ">") // Remove spaces after >
+                .replaceAll("\\s+<", "<") // Remove spaces before <
+                .trim();                       // Remove leading/trailing whitespace
     }
 }
