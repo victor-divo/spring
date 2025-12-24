@@ -1,43 +1,42 @@
 package com.example.spring;
 
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import java.security.Security;
-import java.security.KeyFactory;
-
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-
-import org.w3c.dom.Document;
-import org.w3c.dom.NodeList;
-import org.w3c.dom.Element;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.util.io.pem.PemObject;
-import org.bouncycastle.util.io.pem.PemReader;
-import org.springframework.web.bind.annotation.*;
-import java.security.cert.X509Certificate;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
-import java.security.cert.CertificateFactory;
-
-import com.example.spring.common.XMLSignatureVerifier;
-import com.example.spring.common.XMLSignatureVerifier.SignatureInfo;
-import com.example.spring.dto.PaymentRequestDTO;
-import com.example.spring.service.PaymentApiService;
-import com.example.spring.xades.*;
-
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.Security;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.util.io.pem.PemObject;
+import org.bouncycastle.util.io.pem.PemReader;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+import com.example.spring.common.XMLSignatureVerifier;
+import com.example.spring.common.XMLSignatureVerifier.SignatureInfo;
+import com.example.spring.dto.PaymentRequestDTO;
+import com.example.spring.xades.XadesBesSigner;
 
 @RestController
 @RequestMapping("/api")
@@ -88,9 +87,9 @@ public class UserController {
                 request.setReceiver("NDPXBNBAXIPS");
                 request.setDocument(signedXmlString);
 
-                PaymentApiService paymentApiService = new PaymentApiService();
-                String resp = paymentApiService.sendPaymentRequest(request);
-                System.out.println(resp);
+                // PaymentApiService paymentApiService = new PaymentApiService();
+                // String resp = paymentApiService.sendPaymentRequest(request);
+                // System.out.println(resp);
             }
 
             response.put("status", true);
@@ -106,7 +105,11 @@ public class UserController {
     private Document loadYourXmlDocument() {
         try {
             // Load XML file dari classpath (src/main/resources/sample.xml)
-            InputStream is = getClass().getClassLoader().getResourceAsStream("input_mini.xml");
+            // InputStream is = getClass().getClassLoader().getResourceAsStream("9. create-payment/input_mini.xml");
+            // InputStream is = getClass().getClassLoader().getResourceAsStream("10. confirm-payment/input_mini.xml");
+            InputStream is = getClass().getClassLoader().getResourceAsStream("11. create-payment-wo-confirmation/input_mini.xml");
+            // InputStream is = getClass().getClassLoader().getResourceAsStream("12. return-payment/input_mini.xml");
+            // InputStream is = getClass().getClassLoader().getResourceAsStream("13. payment-status-request/input_mini.xml");
 
             if (is == null) {
                 throw new RuntimeException("sample.xml not found in classpath");

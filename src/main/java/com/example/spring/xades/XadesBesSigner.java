@@ -155,7 +155,7 @@ public class XadesBesSigner {
         SPElement.appendChild(SSPElement);
 
         // FIX: Gunakan standar UTC (Z) agar tidak ambigu di server penerima.
-        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
         df.setTimeZone(TimeZone.getTimeZone("UTC"));
         String signingTime = df.format(new Date());
 
